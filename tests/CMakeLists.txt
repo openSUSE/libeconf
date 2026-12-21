@@ -45,6 +45,7 @@ set(TESTS tst-filedoesnotexit1
 	  tst-delimiter-comment
 	  tst-extvalue
 	  tst-comments
+	  tst-comments3
 	  tst-python
 	  tst-options
 	  tst-man-dir
