@@ -24,6 +24,8 @@ tst_merge5_exe = executable('tst-merge5', 'tst-merge5.c', c_args: test_args, dep
 test('tst-merge5', tst_merge5_exe)
 tst_merge6_exe = executable('tst-merge6', 'tst-merge6.c', c_args: test_args, dependencies : libeconf_dep)
 test('tst-merge6', tst_merge6_exe)
+tst_nullvalue_exe = executable('tst-nullvalue', 'tst-nullvalue.c', c_args: test_args, dependencies : libeconf_dep)
+test('tst-nullvalue', tst_nullvalue_exe)
 
 tst_write_string_data_exe = executable('tst-write-string-data', 'tst-write-string-data.c', c_args: test_args, dependencies : libeconf_dep)
 test('tst-write-string-data', tst_write_string_data_exe)

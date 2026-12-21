@@ -69,7 +69,8 @@ set(TESTS tst-filedoesnotexit1
 	  tst-parse-error
 	  tst-getpath
 	  tst-write-string-data
-	  tst-write-comments )
+	  tst-write-comments
+	  tst-nullvalue )
 
 foreach (TESTCASE ${TESTS})
   BuildAndAddTest(${TESTCASE})
