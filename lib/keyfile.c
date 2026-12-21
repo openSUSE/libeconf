@@ -71,6 +71,8 @@ econf_err key_file_append(econf_file *kf) {
 /* --- GETTERS --- */
 
 econf_err getIntValueNum(econf_file key_file, size_t num, int32_t *result) {
+  if (key_file.file_entry[num].value == NULL)
+    return ECONF_KEY_HAS_NULL_VALUE;
   char *endptr;
   errno = 0;
   *result = strtol(key_file.file_entry[num].value, &endptr, 0);
@@ -80,6 +82,8 @@ econf_err getIntValueNum(econf_file key_file, size_t num, int32_t *result) {
 }
 
 econf_err getInt64ValueNum(econf_file key_file, size_t num, int64_t *result) {
+  if (key_file.file_entry[num].value == NULL)
+    return ECONF_KEY_HAS_NULL_VALUE;
   char *endptr;
   errno = 0;
   *result = strtoll(key_file.file_entry[num].value, &endptr, 0);
@@ -89,6 +93,8 @@ econf_err getInt64ValueNum(econf_file key_file, size_t num, int64_t *result) {
 }
 
 econf_err getUIntValueNum(econf_file key_file, size_t num, uint32_t *result) {
+  if (key_file.file_entry[num].value == NULL)
+    return ECONF_KEY_HAS_NULL_VALUE;
   char *endptr;
   errno = 0;
   *result = strtoul(key_file.file_entry[num].value, &endptr, 0);
@@ -98,6 +104,8 @@ econf_err getUIntValueNum(econf_file key_file, size_t num, uint32_t *result) {
 }
 
 econf_err getUInt64ValueNum(econf_file key_file, size_t num, uint64_t *result) {
+  if (key_file.file_entry[num].value == NULL)
+    return ECONF_KEY_HAS_NULL_VALUE;
   char *endptr;
   errno = 0;
   *result = strtoull(key_file.file_entry[num].value, &endptr, 0);
@@ -107,6 +115,8 @@ econf_err getUInt64ValueNum(econf_file key_file, size_t num, uint64_t *result) {
 }
 
 econf_err getFloatValueNum(econf_file key_file, size_t num, float *result) {
+  if (key_file.file_entry[num].value == NULL)
+    return ECONF_KEY_HAS_NULL_VALUE;
   char *endptr;
   errno = 0;
   *result = strtof(key_file.file_entry[num].value, &endptr);
@@ -116,6 +126,8 @@ econf_err getFloatValueNum(econf_file key_file, size_t num, float *result) {
 }
 
 econf_err getDoubleValueNum(econf_file key_file, size_t num, double *result) {
+  if (key_file.file_entry[num].value == NULL)
+    return ECONF_KEY_HAS_NULL_VALUE;
   char *endptr;
   errno = 0;
   *result = strtod(key_file.file_entry[num].value, &endptr);
@@ -138,6 +150,8 @@ econf_err getStringValueNum(econf_file key_file, size_t num, char **result) {
 }
 
 econf_err getBoolValueNum(econf_file key_file, size_t num, bool *result) {
+  if (key_file.file_entry[num].value == NULL)
+    return ECONF_KEY_HAS_NULL_VALUE;
   char *value, *tmp;
   tmp = strdup(key_file.file_entry[num].value);
   value = toLowerCase(tmp);
