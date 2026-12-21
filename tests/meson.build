@@ -65,6 +65,8 @@ test('tst-comments', tst_comments_exe)
 tst_comments2_exe = executable('tst-comments2', 'tst-comments2.c',
   c_args: ['-DTESTSDIR="' + testdir + 'tst-comments2-data' + '"'], dependencies : libeconf_dep)
 test('tst-comments2', tst_comments2_exe)
+tst_comments3_exe = executable('tst-comments3', 'tst-comments3.c', c_args: test_args, dependencies : libeconf_dep)
+test('tst-comments3', tst_comments3_exe)
 tst_python_exe = executable('tst-python', 'tst-python.c', c_args: test_args, dependencies : libeconf_dep)
 test('tst-python', tst_python_exe)
 

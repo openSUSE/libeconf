@@ -431,7 +431,7 @@ read_file(econf_file *ef, const char *file,
 	      p++;
 	    }
 	    /* find next comment flag */
-	    for (size_t k = 0; k < strlen(comment); k++) {
+	    for (size_t k = 0; p != NULL && k < strlen(comment); k++) {
 	      p = strchr(p, comment[k]);
 	      if (p)
 		break;
