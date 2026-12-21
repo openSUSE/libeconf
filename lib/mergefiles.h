@@ -36,13 +36,14 @@
 size_t insert_nogroup(econf_file *dest_kf, struct file_entry **fe, econf_file *ef);
 
 /* Merge contents from existing usr_file groups */
-size_t merge_existing_groups(econf_file *dest_kf, struct file_entry **fe, econf_file *uf, econf_file *ef,
-                             const size_t etc_start);
+econf_err merge_existing_groups(econf_file *dest_kf, struct file_entry **fe,
+                                size_t *alloc_length, econf_file *uf, econf_file *ef,
+                                const size_t etc_start, size_t *pmerge_length);
 
 /* Add entries from etc_file exclusive groups */
-size_t add_new_groups(econf_file *dest_kf, struct file_entry **fe,
-		      econf_file *uf, econf_file *ef,
-                      const size_t merge_length);
+econf_err add_new_groups(econf_file *dest_kf, struct file_entry **fe,
+                         size_t *alloc_length, econf_file *uf, econf_file *ef,
+                         const size_t merge_length, size_t *plength);
 
 /* Returns the default dirs to iterate through when merging */
 char **get_default_dirs(const char *usr_conf_dir, const char *etc_conf_dir);

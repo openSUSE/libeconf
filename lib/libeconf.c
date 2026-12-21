@@ -317,6 +317,7 @@ econf_err econf_mergeFiles(econf_file **merged_file, econf_file *usr_file, econf
       return ECONF_NOMEM;
     }
 
+  size_t alloc_length = etc_file->length + usr_file->length;
   size_t merge_length = 0;
 
   if ((etc_file->file_entry == NULL ||
@@ -325,10 +326,23 @@ econf_err econf_mergeFiles(econf_file **merged_file, econf_file *usr_file, econf
        strcmp(usr_file->file_entry->group, KEY_FILE_NULL_VALUE))) {
     merge_length = insert_nogroup(*merged_file, &fe, etc_file);
   }
-  merge_length = merge_existing_groups(*merged_file,&fe, usr_file,
-				       etc_file, merge_length);
-  merge_length = add_new_groups(*merged_file, &fe, usr_file,
-				etc_file, merge_length);
+  econf_err err = merge_existing_groups(*merged_file, &fe, &alloc_length,
+                                        usr_file, etc_file, merge_length,
+                                        &merge_length);
+  if (err == ECONF_SUCCESS)
+    err = add_new_groups(*merged_file, &fe, &alloc_length, usr_file, etc_file,
+                         merge_length, &merge_length);
+  if (err != ECONF_SUCCESS) {
+    for (size_t i = 0; i < merge_length; i++) {
+      free(fe[i].key);
+      free(fe[i].value);
+      free(fe[i].comment_before_key);
+      free(fe[i].comment_after_value);
+    }
+    free(fe);
+    *merged_file = econf_freeFile(*merged_file);
+    return err;
+  }
   (*merged_file)->length = merge_length;
   (*merged_file)->alloc_length = merge_length;
   (*merged_file)->file_entry = fe;

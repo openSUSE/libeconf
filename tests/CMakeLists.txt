@@ -30,6 +30,7 @@ set(TESTS tst-filedoesnotexit1
           tst-merge5
           tst-merge6
           tst-merge7
+          tst-merge8
           tst-logindefs1
           tst-logindefs2
           tst-arguments1

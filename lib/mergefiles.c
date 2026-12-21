@@ -31,6 +31,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <stdint.h>
 #include <libgen.h>
 
 // Insert the content of "etc_file.file_entry" into "fe" if there is no
@@ -48,11 +49,40 @@ size_t insert_nogroup(econf_file *dest_kf, struct file_entry **fe,
   return etc_start;
 }
 
+// Grow the file_entry array so that *fe can hold at least index + 1 entries.
+static econf_err grow_fe(struct file_entry **fe, size_t *alloc_length,
+                         size_t index) {
+  if (index < *alloc_length)
+    return ECONF_SUCCESS;
+  if (index == SIZE_MAX || index + 1 > SIZE_MAX / sizeof(struct file_entry))
+    return ECONF_NOMEM;
+  size_t new_alloc = *alloc_length ? *alloc_length : 1;
+  while (new_alloc <= index) {
+    if (new_alloc > SIZE_MAX / 2 / sizeof(struct file_entry)) {
+      new_alloc = index + 1;
+      break;
+    }
+    new_alloc *= 2;
+  }
+  struct file_entry *new_fe =
+      realloc(*fe, new_alloc * sizeof(struct file_entry));
+  if (new_fe == NULL)
+    return ECONF_NOMEM;
+  *fe = new_fe;
+  *alloc_length = new_alloc;
+  return ECONF_SUCCESS;
+}
+
 // Merge contents from existing usr_file groups
 // uf: usr_file, ef: etc_file
-size_t merge_existing_groups(econf_file *dest_kf, struct file_entry **fe, econf_file *uf,
-			     econf_file *ef, const size_t etc_start) {
+// On success *pmerge_length is the new entry count; on allocation failure it
+// is the number of already initialized entries in *fe.
+econf_err merge_existing_groups(econf_file *dest_kf, struct file_entry **fe,
+                                size_t *alloc_length, econf_file *uf,
+                                econf_file *ef, const size_t etc_start,
+                                size_t *pmerge_length) {
   bool new_key;
+  econf_err err;
   size_t merge_length = etc_start, tmp = etc_start, added_keys = etc_start;
   if (uf && ef) {
     for (size_t i = 0; i <= uf->length; i++) {
@@ -82,25 +112,41 @@ size_t merge_existing_groups(econf_file *dest_kf, struct file_entry **fe, econf_
 	      }
 	    }
 	    // If a new key is found for an existing group append it to the group
-	    if (new_key)
+	    if (new_key) {
+	      err = grow_fe(fe, alloc_length, i + added_keys);
+	      if (err) {
+		*pmerge_length = i + added_keys;
+		return err;
+	      }
 	      (*fe)[i + added_keys++] = cpy_file_entry(dest_kf, ef->file_entry[j]);
+	    }
 	  }
 	}
 	merge_length = i + added_keys;
 	// Temporary value to reduce amount of iterations in inner for loop
 	tmp = added_keys;
       }
-      if (i != uf->length)
+      if (i != uf->length) {
+	err = grow_fe(fe, alloc_length, i + added_keys);
+	if (err) {
+	  *pmerge_length = i + added_keys;
+	  return err;
+	}
 	(*fe)[i + added_keys] = cpy_file_entry(dest_kf, uf->file_entry[i]);
+      }
     }
   }
-  return merge_length;
+  *pmerge_length = merge_length;
+  return ECONF_SUCCESS;
 }
 
 // Add entries from etc_file exclusive groups
-size_t add_new_groups(econf_file *dest_kf, struct file_entry **fe,
-		      econf_file *uf, econf_file *ef,
-		      const size_t merge_length) {
+// On success *plength is the new entry count; on allocation failure it
+// is the number of already initialized entries in *fe.
+econf_err add_new_groups(econf_file *dest_kf, struct file_entry **fe,
+                         size_t *alloc_length, econf_file *uf, econf_file *ef,
+                         const size_t merge_length, size_t *plength) {
+  econf_err err;
   size_t added_keys = merge_length;
   bool new_key;
   if (uf && ef) {
@@ -114,13 +160,18 @@ size_t add_new_groups(econf_file *dest_kf, struct file_entry **fe,
 	  break;
 	}
       }
-      if (new_key)
+      if (new_key) {
+	err = grow_fe(fe, alloc_length, added_keys);
+	if (err) {
+	  *plength = added_keys;
+	  return err;
+	}
 	(*fe)[added_keys++] = cpy_file_entry(dest_kf, ef->file_entry[i]);
+      }
     }
-    if (added_keys > 0)
-      *fe = realloc(*fe, (added_keys) * sizeof(struct file_entry));
   }
-  return added_keys;
+  *plength = added_keys;
+  return ECONF_SUCCESS;
 }
 
 // Check if the given directory exists. If so look for config files
